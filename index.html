@@ -486,6 +486,14 @@
     cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s;
   }
   .btn-draft:hover { border-color:var(--text-mid); color:var(--text-dark); }
+  .btn-delete {
+    background:#dc2626; color:#fff; border:none;
+    padding:12px 24px; border-radius:10px; font-size:15px; font-weight:600;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  }
+  .btn-delete:hover { background:#b91c1c; transform:translateY(-1px); }
+  .btn-icon.del { background:#fee2e2; color:#dc2626; border:none; padding:6px 10px; border-radius:6px; cursor:pointer; font-size:14px; }
+  .btn-icon.del:hover { background:#fca5a5; }
 
   /* ─── POSTS TABLE ─── */
   .posts-table { width:100%; border-collapse:collapse; }
@@ -865,15 +873,10 @@
 <nav id="main-nav">
   <a class="nav-logo" onclick="scrollToTop()">
     <div class="logo-icon">BD</div>
-    Beyond Diagnosis
+    <span id="site-logo-text">Beyond Diagnosis</span>
   </a>
-  <div class="nav-links">
-    <a onclick="showSection('home')" class="active-nav" id="nav-home">Home</a>
-    <a onclick="showSection('articles')" id="nav-articles">Articles</a>
-    <a onclick="showSection('videos')" id="nav-videos">Videos</a>
-    <a onclick="showSection('about')" id="nav-about">About</a>
-    <a onclick="showSection('resources')" id="nav-resources">Resources</a>
-    <a onclick="showSection('fundraise')" id="nav-fundraise" style="color:var(--rose);font-weight:600;">💜 Donate</a>
+  <div class="nav-links" id="nav-links-dynamic">
+    <!-- populated by renderNavbar() -->
     <button class="btn-admin" onclick="showLogin()">Admin Login</button>
   </div>
   <button class="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
@@ -881,13 +884,7 @@
   </button>
 </nav>
 <div class="mobile-menu" id="mobile-menu">
-  <a onclick="showSection('home');toggleMobileMenu()">Home</a>
-  <a onclick="showSection('articles');toggleMobileMenu()">Articles</a>
-  <a onclick="showSection('videos');toggleMobileMenu()">Videos</a>
-  <a onclick="showSection('about');toggleMobileMenu()">About</a>
-  <a onclick="showSection('resources');toggleMobileMenu()">Resources</a>
-  <a onclick="showSection('fundraise');toggleMobileMenu()" style="color:var(--rose);font-weight:600;">💜 Donate</a>
-  <a onclick="showLogin()">Admin Login</a>
+  <!-- populated by renderMobileMenu() -->
 </div>
 
 <!-- HOME SECTION -->
@@ -896,9 +893,9 @@
 <!-- HERO -->
 <div class="hero">
   <div class="hero-text">
-    <div class="hero-badge"><div class="dot"></div> Stories that heal. Words that matter.</div>
-    <h1>Life exists<br><em>Beyond</em> the<br>Diagnosis.</h1>
-    <p class="hero-sub">A safe, supportive space created by teens, for teens — exploring mental health, cancer journeys, and the courage it takes to keep going. You are never alone in this.</p>
+    <div class="hero-badge"><div class="dot"></div> <span id="hero-badge-text">Stories that heal. Words that matter.</span></div>
+    <h1 id="hero-h1">Life exists<br><em>Beyond</em> the<br>Diagnosis.</h1>
+    <p class="hero-sub" id="hero-sub">A safe, supportive space created by teens, for teens — exploring mental health, cancer journeys, and the courage it takes to keep going. You are never alone in this.</p>
     <div class="hero-ctas">
       <button class="btn-primary" onclick="showSection('articles')">Read Our Stories →</button>
       <button class="btn-outline" onclick="showSection('resources')">Find Resources</button>
@@ -936,31 +933,8 @@
 
 <!-- CATEGORIES STRIP -->
 <div class="categories-strip">
-  <div class="cats-inner">
-    <div class="cat-chip rose-chip" onclick="filterPosts('Mental Health')">
-      <span class="chip-icon">🧠</span>
-      <div><div class="chip-label">Mental Health</div><div class="chip-count">12 articles</div></div>
-    </div>
-    <div class="cat-chip teal-chip" onclick="filterPosts('Cancer Support')">
-      <span class="chip-icon">🎗️</span>
-      <div><div class="chip-label">Cancer Support</div><div class="chip-count">8 articles</div></div>
-    </div>
-    <div class="cat-chip purple-chip" onclick="filterPosts('Personal Stories')">
-      <span class="chip-icon">✍️</span>
-      <div><div class="chip-label">Personal Stories</div><div class="chip-count">15 articles</div></div>
-    </div>
-    <div class="cat-chip sky-chip" onclick="filterPosts('Wellness')">
-      <span class="chip-icon">🌿</span>
-      <div><div class="chip-label">Wellness</div><div class="chip-count">10 articles</div></div>
-    </div>
-    <div class="cat-chip green-chip" onclick="filterPosts('Education')">
-      <span class="chip-icon">📖</span>
-      <div><div class="chip-label">Education</div><div class="chip-count">7 articles</div></div>
-    </div>
-    <div class="cat-chip gold-chip" onclick="filterPosts('Caregiver')">
-      <span class="chip-icon">❤️</span>
-      <div><div class="chip-label">Caregiver</div><div class="chip-count">5 articles</div></div>
-    </div>
+  <div class="cats-inner" id="categories-strip-inner">
+    <!-- populated by renderCategoryStrip() -->
   </div>
 </div>
 
@@ -968,8 +942,8 @@
 <div class="section-wrap" id="posts-section">
   <div class="posts-header">
     <div>
-      <div class="section-label rose">Latest Articles</div>
-      <h2 class="section-title">Stories Worth Reading</h2>
+      <div class="section-label rose" id="home-section-label">Latest Articles</div>
+      <h2 class="section-title" id="home-section-title">Stories Worth Reading</h2>
     </div>
     <button class="btn-outline" onclick="showSection('articles')">View All Articles →</button>
   </div>
@@ -983,20 +957,14 @@
 <!-- ARTICLES SECTION -->
 <section id="section-articles" style="display:none;">
   <div class="search-section">
-    <div class="section-label rose" style="margin:0 0 12px 0;">All Articles</div>
-    <h1 class="section-title">Every Story Matters</h1>
+    <div class="section-label rose" style="margin:0 0 12px 0;" id="articles-section-label">All Articles</div>
+    <h1 class="section-title" id="articles-section-title">Every Story Matters</h1>
     <div class="search-wrap" style="margin-top:24px;">
       <input type="text" id="article-search" placeholder="Search articles…" oninput="searchArticles()">
       <span class="search-icon">🔍</span>
     </div>
     <div class="filter-chips" id="filter-chips">
-      <div class="filter-chip active" onclick="filterByTag('All',this)">All</div>
-      <div class="filter-chip" onclick="filterByTag('Mental Health',this)">Mental Health</div>
-      <div class="filter-chip" onclick="filterByTag('Cancer Support',this)">Cancer Support</div>
-      <div class="filter-chip" onclick="filterByTag('Personal Stories',this)">Personal Stories</div>
-      <div class="filter-chip" onclick="filterByTag('Wellness',this)">Wellness</div>
-      <div class="filter-chip" onclick="filterByTag('Education',this)">Education</div>
-      <div class="filter-chip" onclick="filterByTag('Caregiver',this)">Caregiver</div>
+      <!-- populated by renderFilterChips() -->
     </div>
   </div>
   <div class="section-wrap" style="padding-top:32px;">
@@ -1009,13 +977,13 @@
 <div class="about-section">
   <div class="about-inner">
     <div>
-      <div class="section-label rose">Our Story</div>
-      <h2 class="section-title">Why We Started<br><em>Beyond Diagnosis</em></h2>
-      <div class="about-quote">"A diagnosis is never the end of the story — it's often just the beginning of finding out who you really are."</div>
-      <p style="color:var(--text-mid);line-height:1.8;font-size:16px;margin-bottom:20px;">
+      <div class="section-label rose" id="about-section-label">Our Story</div>
+      <h2 class="section-title" id="about-section-title">Why We Started<br><em>Beyond Diagnosis</em></h2>
+      <div class="about-quote" id="about-quote">"A diagnosis is never the end of the story — it's often just the beginning of finding out who you really are."</div>
+      <p style="color:var(--text-mid);line-height:1.8;font-size:16px;margin-bottom:20px;" id="about-para-1">
         When our family was touched by illness, we realized how isolating it can feel when you're a teenager navigating a world that doesn't always understand. We started Beyond Diagnosis as a passion project born from love, loss, and the deep belief that every person deserves a community that truly sees them.
       </p>
-      <p style="color:var(--text-mid);line-height:1.8;font-size:16px;margin-bottom:28px;">
+      <p style="color:var(--text-mid);line-height:1.8;font-size:16px;margin-bottom:28px;" id="about-para-2">
         We write about mental health, cancer journeys, caregiving, grief, and healing — not from textbooks, but from real lived experience. We want this to be the blog we wished existed when we needed it most.
       </p>
       <div class="about-stats">
@@ -1054,9 +1022,9 @@
 <!-- RESOURCES SECTION -->
 <section id="section-resources" style="display:none;">
 <div class="resources-section">
-  <div class="section-label teal">Support Hub</div>
-  <h2 class="section-title">You're Not Alone — Here's Help</h2>
-  <p class="section-sub">A curated list of trusted hotlines, apps, and support communities for mental health and cancer care.</p>
+  <div class="section-label teal" id="resources-section-label">Support Hub</div>
+  <h2 class="section-title" id="resources-section-title">You're Not Alone — Here's Help</h2>
+  <p class="section-sub" id="resources-section-sub">A curated list of trusted hotlines, apps, and support communities for mental health and cancer care.</p>
   <div class="resources-grid">
     <div class="resource-card rc-rose">
       <span class="rc-icon">🆘</span>
@@ -1109,9 +1077,9 @@
   <div class="fundraise-hero">
     <div class="fh-inner">
       <div>
-        <div class="fh-badge">💜 Community Fundraising</div>
-        <h1 class="fh-title">Every Dollar Tells<br>a <em>Story of Hope</em></h1>
-        <p class="fh-sub">Your generosity funds teen therapy sessions, cancer support resources, and keeps this blog running — a lifeline for thousands of young people who need it most.</p>
+        <div class="fh-badge" id="fundraise-badge">💜 Community Fundraising</div>
+        <h1 class="fh-title" id="fundraise-title">Every Dollar Tells<br>a <em>Story of Hope</em></h1>
+        <p class="fh-sub" id="fundraise-sub">Your generosity funds teen therapy sessions, cancer support resources, and keeps this blog running — a lifeline for thousands of young people who need it most.</p>
         <div class="fh-ctas">
           <button class="btn-donate" onclick="openDonateModal()">💜 Donate Now</button>
           <button class="btn-donate-outline" onclick="showSection('donor-wall')">View Donor Wall</button>
@@ -1238,9 +1206,9 @@
 <!-- VIDEOS SECTION -->
 <section id="section-videos" style="display:none;">
   <div class="videos-section">
-    <div class="section-label rose">Video Stories</div>
-    <h2 class="section-title">Watch, Listen & Feel</h2>
-    <p class="section-sub">Personal stories, expert talks, and moments of courage — all in video form for when words aren't enough.</p>
+    <div class="section-label rose" id="videos-section-label">Video Stories</div>
+    <h2 class="section-title" id="videos-section-title">Watch, Listen & Feel</h2>
+    <p class="section-sub" id="videos-section-sub">Personal stories, expert talks, and moments of courage — all in video form for when words aren't enough.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:24px 0;">
       <button class="filter-chip active" onclick="filterVideos('All',this)">All</button>
       <button class="filter-chip" onclick="filterVideos('Mental Health',this)">Mental Health</button>
@@ -1256,8 +1224,8 @@
 <footer>
   <div class="footer-inner">
     <div class="footer-brand">
-      <div class="logo-text">Beyond Diagnosis</div>
-      <p>A teen-led blog exploring mental health, cancer journeys, and healing. Created with love by Lakshita &amp; Riya Dokku.</p>
+      <div class="logo-text" id="footer-logo-text">Beyond Diagnosis</div>
+      <p id="footer-tagline">A teen-led blog exploring mental health, cancer journeys, and healing. Created with love by Lakshita &amp; Riya Dokku.</p>
       <div class="social-links">
         <a class="social-btn" href="#" title="Instagram">📸</a>
         <a class="social-btn" href="#" title="Twitter">🐦</a>
@@ -1289,8 +1257,8 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2025 Beyond Diagnosis. Made with <span>♥</span> by Lakshita &amp; Riya Dokku.</p>
-    <p>Remember: You are never alone. Help is always available. <span>💜</span></p>
+    <p id="footer-copyright">© 2025 Beyond Diagnosis. Made with <span>♥</span> by Lakshita &amp; Riya Dokku.</p>
+    <p id="footer-reminder">Remember: You are never alone. Help is always available. <span>💜</span></p>
   </div>
 </footer>
 
@@ -1334,9 +1302,6 @@
       <div class="login-error" id="login-error">❌ Incorrect username or password.</div>
       <button class="btn-login" onclick="doLogin()">Sign In</button>
       <div class="login-back"><a onclick="showReaderView()">← Back to Blog</a></div>
-      <div style="margin-top:20px;padding:14px;background:var(--cream);border-radius:10px;font-size:13px;color:var(--text-light);text-align:center;">
-        Demo credentials:<br>Username: <strong>admin</strong> · Password: <strong>blog2025</strong>
-      </div>
     </div>
   </div>
 </div>
@@ -1365,6 +1330,7 @@
       <div class="admin-nav-link" onclick="adminTab('analytics',this)"><span class="nav-icon">📈</span> Analytics</div>
       <div class="admin-nav-link" onclick="adminTab('fundraising',this)"><span class="nav-icon">💜</span> Fundraising</div>
       <div class="admin-nav-link" onclick="adminTab('videos-admin',this)"><span class="nav-icon">🎥</span> Videos</div>
+      <div class="admin-nav-link" onclick="adminTab('site-settings',this)"><span class="nav-icon">⚙️</span> Site Settings</div>
       <div class="admin-nav-label">Blog</div>
       <div class="admin-nav-link" onclick="showReaderView()"><span class="nav-icon">👁️</span> View Blog</div>
       <div class="admin-nav-label">Account</div>
@@ -1403,12 +1369,7 @@
             <div class="admin-form-group" style="margin:0;">
               <label>Category *</label>
               <select id="post-category">
-                <option value="Mental Health">Mental Health</option>
-                <option value="Cancer Support">Cancer Support</option>
-                <option value="Personal Stories">Personal Stories</option>
-                <option value="Wellness">Wellness</option>
-                <option value="Education">Education</option>
-                <option value="Caregiver">Caregiver</option>
+                <!-- populated by renderCategoryDropdowns() -->
               </select>
             </div>
           </div>
@@ -1711,6 +1672,76 @@
             </div>
           </div>
           <button class="btn-save" onclick="addCampaign()">+ Create Campaign</button>
+        </div>
+      </div>
+
+      <!-- SITE SETTINGS TAB -->
+      <div id="tab-site-settings" style="display:none;">
+        <div class="admin-header"><h1>⚙️ Site Settings</h1><p style="font-size:14px;color:var(--text-light);margin-top:4px;">Changes apply instantly and are saved to your browser. Publish to Netlify to make them live for all visitors.</p></div>
+
+        <!-- NAVBAR SETTINGS -->
+        <div class="editor-section" style="margin-bottom:24px;">
+          <h2>🔗 Navigation Bar</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">Edit, add, or remove nav links. The sections <code>home</code>, <code>articles</code>, <code>about</code>, <code>resources</code>, <code>fundraise</code>, <code>videos</code> are built-in page sections. You can also use a full URL (https://...).</p>
+          <div id="navbar-editor-rows" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+          <button class="btn-draft" onclick="addNavbarRow()">+ Add Nav Link</button>
+          <button class="btn-save" style="margin-left:10px;" onclick="saveNavbarSettings()">💾 Save Navbar</button>
+        </div>
+
+        <!-- HEADINGS -->
+        <div class="editor-section" style="margin-bottom:24px;">
+          <h2>✏️ Page Headings & Text</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">Edit all the headings, badges, and body text across the site.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div class="admin-form-group"><label>Site Logo Text</label><input type="text" id="cfg-logo-text" placeholder="Beyond Diagnosis"></div>
+            <div class="admin-form-group"><label>Hero Badge Text</label><input type="text" id="cfg-hero-badge" placeholder="Stories that heal. Words that matter."></div>
+            <div class="admin-form-group"><label>Hero H1 (use &lt;em&gt; for italic)</label><input type="text" id="cfg-hero-h1" placeholder="Life exists Beyond the Diagnosis."></div>
+            <div class="admin-form-group"><label>Hero Subtitle</label><input type="text" id="cfg-hero-sub" placeholder="A safe, supportive space..."></div>
+            <div class="admin-form-group"><label>Home Section Label</label><input type="text" id="cfg-home-label" placeholder="Latest Articles"></div>
+            <div class="admin-form-group"><label>Home Section Title</label><input type="text" id="cfg-home-title" placeholder="Stories Worth Reading"></div>
+            <div class="admin-form-group"><label>Articles Section Label</label><input type="text" id="cfg-articles-label" placeholder="All Articles"></div>
+            <div class="admin-form-group"><label>Articles Section Title</label><input type="text" id="cfg-articles-title" placeholder="Every Story Matters"></div>
+            <div class="admin-form-group"><label>About Section Label</label><input type="text" id="cfg-about-label" placeholder="Our Story"></div>
+            <div class="admin-form-group"><label>About Section Title</label><input type="text" id="cfg-about-title" placeholder="Why We Started Beyond Diagnosis"></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>About Quote</label><input type="text" id="cfg-about-quote" placeholder="A diagnosis is never the end..."></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>About Paragraph 1</label><textarea id="cfg-about-p1" rows="3" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>About Paragraph 2</label><textarea id="cfg-about-p2" rows="3" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:14px;resize:vertical;"></textarea></div>
+            <div class="admin-form-group"><label>Resources Section Label</label><input type="text" id="cfg-resources-label" placeholder="Support Hub"></div>
+            <div class="admin-form-group"><label>Resources Section Title</label><input type="text" id="cfg-resources-title" placeholder="You're Not Alone — Here's Help"></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>Resources Section Subtitle</label><input type="text" id="cfg-resources-sub" placeholder="A curated list of trusted hotlines..."></div>
+            <div class="admin-form-group"><label>Fundraise Badge</label><input type="text" id="cfg-fundraise-badge" placeholder="💜 Community Fundraising"></div>
+            <div class="admin-form-group"><label>Fundraise Page Title</label><input type="text" id="cfg-fundraise-title" placeholder="Every Dollar Tells a Story of Hope"></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>Fundraise Page Subtitle</label><input type="text" id="cfg-fundraise-sub" placeholder="Your generosity funds..."></div>
+            <div class="admin-form-group"><label>Videos Section Label</label><input type="text" id="cfg-videos-label" placeholder="Video Stories"></div>
+            <div class="admin-form-group"><label>Videos Section Title</label><input type="text" id="cfg-videos-title" placeholder="Watch, Listen & Feel"></div>
+            <div class="admin-form-group" style="grid-column:1/-1;"><label>Videos Section Subtitle</label><input type="text" id="cfg-videos-sub" placeholder="Personal stories, expert talks..."></div>
+          </div>
+          <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--border);">
+            <h3 style="font-size:15px;margin-bottom:12px;">Footer</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+              <div class="admin-form-group"><label>Footer Logo Text</label><input type="text" id="cfg-footer-logo" placeholder="Beyond Diagnosis"></div>
+              <div class="admin-form-group"><label>Footer Copyright Line</label><input type="text" id="cfg-footer-copy" placeholder="© 2025 Beyond Diagnosis..."></div>
+              <div class="admin-form-group" style="grid-column:1/-1;"><label>Footer Tagline</label><input type="text" id="cfg-footer-tagline" placeholder="A teen-led blog exploring..."></div>
+              <div class="admin-form-group" style="grid-column:1/-1;"><label>Footer Reminder Text</label><input type="text" id="cfg-footer-reminder" placeholder="Remember: You are never alone..."></div>
+            </div>
+          </div>
+          <button class="btn-save" style="margin-top:16px;" onclick="saveHeadingSettings()">💾 Save All Headings</button>
+        </div>
+
+        <!-- CATEGORIES -->
+        <div class="editor-section" style="margin-bottom:24px;">
+          <h2>🗂️ Categories</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">Add, remove, or rename categories. Changes affect the category strip, filter chips, and the article editor dropdown. The color is one of: <strong>rose, teal, purple, sky, green, gold</strong>.</p>
+          <div id="categories-editor-rows" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+          <button class="btn-draft" onclick="addCategoryRow()">+ Add Category</button>
+          <button class="btn-save" style="margin-left:10px;" onclick="saveCategorySettings()">💾 Save Categories</button>
+        </div>
+
+        <!-- RESET -->
+        <div class="editor-section" style="border:1.5px solid #fca5a5;background:#fff5f5;">
+          <h2 style="color:#dc2626;">⚠️ Reset to Defaults</h2>
+          <p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">This will reset <strong>all</strong> site settings — navbar, headings, categories, and text — back to the original defaults. This cannot be undone.</p>
+          <button class="btn-delete" onclick="resetSiteConfig()">🔄 Reset Everything to Defaults</button>
         </div>
       </div>
 
@@ -2121,12 +2152,13 @@ function adminLogout() {
 }
 
 // ═══ POST RENDERING ═══
-const catColors = {
-  'Mental Health':'cat-rose','Cancer Support':'cat-teal','Personal Stories':'cat-purple',
-  'Wellness':'cat-green','Education':'cat-sky','Caregiver':'cat-gold'
-};
+// catColors is now dynamic — built from site config
+// Legacy references still work via getCatColors()[key]
+const catColors = new Proxy({}, {
+  get(_, key) { return buildCatColors()[key]; }
+});
 function postCard(post, onclick) {
-  const cc = catColors[post.category]||'cat-rose';
+  const cc = getCatColors()[post.category]||'cat-rose';
   const isImg = post.imgUrl && post.imgUrl.startsWith('http');
   return `<div class="post-card" onclick="${onclick}">
     <div class="post-img">
@@ -2194,7 +2226,7 @@ function openArticle(id) {
     <div class="article-hero-img">
       ${isImg?`<img src="${post.imgUrl}" alt="${post.title}">`:`<span>${post.emoji||'📝'}</span>`}
     </div>
-    <span class="article-category post-category ${catColors[post.category]||'cat-rose'}" style="position:static;display:inline-block;">${post.category}</span>
+    <span class="article-category post-category ${getCatColors()[post.category]||'cat-rose'}" style="position:static;display:inline-block;">${post.category}</span>
     <h1 class="article-title">${post.title}</h1>
     <div class="article-byline">
       <div class="article-author">
@@ -2221,7 +2253,7 @@ function renderMarkdown(text) {
 
 // ═══ ADMIN ═══
 function adminTab(name, el) {
-  ['dashboard','new-post','manage','analytics','fundraising','videos-admin'].forEach(t=>{
+  ['dashboard','new-post','manage','analytics','fundraising','videos-admin','site-settings'].forEach(t=>{
     const tab = document.getElementById('tab-'+t);
     if(tab) tab.style.display = t===name?'':'none';
   });
@@ -2232,6 +2264,7 @@ function adminTab(name, el) {
   if(name==='analytics') renderAnalytics();
   if(name==='fundraising') renderFundraisingAdmin();
   if(name==='videos-admin') renderVideosAdmin();
+  if(name==='site-settings') renderSiteSettingsTab();
 }
 
 // ═══════════════════════════════════════════
@@ -3078,7 +3111,7 @@ function renderArticlePerf(data) {
     return `<tr>
       <td><strong style="color:var(--text-light);">${i+1}</strong></td>
       <td><strong>${title}</strong></td>
-      <td><span class="post-category ${catColors[cat]||'cat-rose'}" style="position:static;display:inline-block;font-size:11px;">${cat}</span></td>
+      <td><span class="post-category ${getCatColors()[cat]||'cat-rose'}" style="position:static;display:inline-block;font-size:11px;">${cat}</span></td>
       <td><strong style="color:var(--rose);">${item.views.toLocaleString()}</strong></td>
       <td>${item.uniqueReaders.toLocaleString()}</td>
       <td>${mins}:${secs}</td>
@@ -3094,8 +3127,389 @@ function resetAnalytics() {
   showToast('📊 Analytics data reset.');
 }
 
+// ═══════════════════════════════════════════
+// SITE CONFIG ENGINE
+// ═══════════════════════════════════════════
+const CONFIG_KEY = 'bd_site_config';
+
+const DEFAULT_SITE_CONFIG = {
+  // Logo / branding
+  logoText: 'Beyond Diagnosis',
+  // Hero
+  heroBadge: 'Stories that heal. Words that matter.',
+  heroH1: 'Life exists<br><em>Beyond</em> the<br>Diagnosis.',
+  heroSub: 'A safe, supportive space created by teens, for teens — exploring mental health, cancer journeys, and the courage it takes to keep going. You are never alone in this.',
+  // Home section
+  homeLabel: 'Latest Articles',
+  homeTitle: 'Stories Worth Reading',
+  // Articles section
+  articlesLabel: 'All Articles',
+  articlesTitle: 'Every Story Matters',
+  // About section
+  aboutLabel: 'Our Story',
+  aboutTitle: 'Why We Started<br><em>Beyond Diagnosis</em>',
+  aboutQuote: '"A diagnosis is never the end of the story — it\'s often just the beginning of finding out who you really are."',
+  aboutP1: 'When our family was touched by illness, we realized how isolating it can feel when you\'re a teenager navigating a world that doesn\'t always understand. We started Beyond Diagnosis as a passion project born from love, loss, and the deep belief that every person deserves a community that truly sees them.',
+  aboutP2: 'We write about mental health, cancer journeys, caregiving, grief, and healing — not from textbooks, but from real lived experience. We want this to be the blog we wished existed when we needed it most.',
+  // Resources section
+  resourcesLabel: 'Support Hub',
+  resourcesTitle: 'You\'re Not Alone — Here\'s Help',
+  resourcesSub: 'A curated list of trusted hotlines, apps, and support communities for mental health and cancer care.',
+  // Fundraise section
+  fundraiseBadge: '💜 Community Fundraising',
+  fundraiseTitle: 'Every Dollar Tells<br>a <em>Story of Hope</em>',
+  fundraiseSub: 'Your generosity funds teen therapy sessions, cancer support resources, and keeps this blog running — a lifeline for thousands of young people who need it most.',
+  // Videos section
+  videosLabel: 'Video Stories',
+  videosTitle: 'Watch, Listen & Feel',
+  videosSub: 'Personal stories, expert talks, and moments of courage — all in video form for when words aren\'t enough.',
+  // Footer
+  footerLogo: 'Beyond Diagnosis',
+  footerTagline: 'A teen-led blog exploring mental health, cancer journeys, and healing. Created with love by Lakshita & Riya Dokku.',
+  footerCopyright: '© 2025 Beyond Diagnosis. Made with ♥ by Lakshita & Riya Dokku.',
+  footerReminder: 'Remember: You are never alone. Help is always available. 💜',
+  // Navbar items: array of {label, section, isSpecial, specialStyle}
+  navItems: [
+    { label:'Home', section:'home' },
+    { label:'Articles', section:'articles' },
+    { label:'Videos', section:'videos' },
+    { label:'About', section:'about' },
+    { label:'Resources', section:'resources' },
+    { label:'💜 Donate', section:'fundraise', isSpecial:true }
+  ],
+  // Categories: array of {name, color, emoji}
+  // color: rose|teal|purple|sky|green|gold
+  categories: [
+    { name:'Mental Health', color:'rose', emoji:'🧠' },
+    { name:'Cancer Support', color:'teal', emoji:'🎗️' },
+    { name:'Personal Stories', color:'purple', emoji:'✍️' },
+    { name:'Wellness', color:'green', emoji:'🌿' },
+    { name:'Education', color:'sky', emoji:'📖' },
+    { name:'Caregiver', color:'gold', emoji:'❤️' }
+  ]
+};
+
+function getSiteConfig() {
+  const saved = localStorage.getItem(CONFIG_KEY);
+  if(!saved) return JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+  const parsed = JSON.parse(saved);
+  // Merge in case new keys were added in defaults
+  return Object.assign({}, DEFAULT_SITE_CONFIG, parsed);
+}
+
+function saveSiteConfig(cfg) {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+}
+
+// Color helpers
+const CAT_COLOR_CLASS = { rose:'cat-rose', teal:'cat-teal', purple:'cat-purple', sky:'cat-sky', green:'cat-green', gold:'cat-gold' };
+const CAT_CHIP_CLASS  = { rose:'rose-chip', teal:'teal-chip', purple:'purple-chip', sky:'sky-chip', green:'green-chip', gold:'gold-chip' };
+
+function buildCatColors() {
+  const cfg = getSiteConfig();
+  const map = {};
+  cfg.categories.forEach(c => { map[c.name] = CAT_COLOR_CLASS[c.color] || 'cat-rose'; });
+  return map;
+}
+
+// Override catColors dynamically
+function getCatColors() { return buildCatColors(); }
+
+// ── Apply all config to the DOM ──
+function applyConfig() {
+  const cfg = getSiteConfig();
+  // Logo
+  setText2('site-logo-text', cfg.logoText);
+  // Hero
+  setText2('hero-badge-text', cfg.heroBadge);
+  setHtml('hero-h1', cfg.heroH1);
+  setText2('hero-sub', cfg.heroSub);
+  // Home section
+  setText2('home-section-label', cfg.homeLabel);
+  setText2('home-section-title', cfg.homeTitle);
+  // Articles section
+  setText2('articles-section-label', cfg.articlesLabel);
+  setText2('articles-section-title', cfg.articlesTitle);
+  // About
+  setText2('about-section-label', cfg.aboutLabel);
+  setHtml('about-section-title', cfg.aboutTitle);
+  setText2('about-quote', cfg.aboutQuote);
+  setText2('about-para-1', cfg.aboutP1);
+  setText2('about-para-2', cfg.aboutP2);
+  // Resources
+  setText2('resources-section-label', cfg.resourcesLabel);
+  setText2('resources-section-title', cfg.resourcesTitle);
+  setText2('resources-section-sub', cfg.resourcesSub);
+  // Fundraise
+  setText2('fundraise-badge', cfg.fundraiseBadge);
+  setHtml('fundraise-title', cfg.fundraiseTitle);
+  setText2('fundraise-sub', cfg.fundraiseSub);
+  // Videos
+  setText2('videos-section-label', cfg.videosLabel);
+  setText2('videos-section-title', cfg.videosTitle);
+  setText2('videos-section-sub', cfg.videosSub);
+  // Footer
+  setText2('footer-logo-text', cfg.footerLogo);
+  setText2('footer-tagline', cfg.footerTagline);
+  setText2('footer-copyright', cfg.footerCopyright);
+  setText2('footer-reminder', cfg.footerReminder);
+}
+
+function setText2(id, val) { const el=document.getElementById(id); if(el && val!==undefined) el.textContent=val; }
+function setHtml(id, val)  { const el=document.getElementById(id); if(el && val!==undefined) el.innerHTML=val; }
+
+// ── Render navbar ──
+function renderNavbar() {
+  const cfg = getSiteConfig();
+  const navEl = document.getElementById('nav-links-dynamic');
+  if(!navEl) return;
+  // Build the links before the Admin Login button
+  let html = '';
+  cfg.navItems.forEach(item => {
+    const style = item.isSpecial ? ' style="color:var(--rose);font-weight:600;"' : '';
+    html += `<a onclick="showSection('${item.section}')"${style} id="nav-${item.section}">${item.label}</a>`;
+  });
+  html += '<button class="btn-admin" onclick="showLogin()">Admin Login</button>';
+  navEl.innerHTML = html;
+  // Also re-render mobile menu
+  renderMobileMenu(cfg);
+}
+
+function renderMobileMenu(cfg) {
+  cfg = cfg || getSiteConfig();
+  const el = document.getElementById('mobile-menu');
+  if(!el) return;
+  let html = '';
+  cfg.navItems.forEach(item => {
+    const style = item.isSpecial ? ' style="color:var(--rose);font-weight:600;"' : '';
+    html += `<a onclick="showSection('${item.section}');toggleMobileMenu()"${style}>${item.label}</a>`;
+  });
+  html += '<a onclick="showLogin()">Admin Login</a>';
+  el.innerHTML = html;
+}
+
+// ── Render category strip ──
+function renderCategoryStrip() {
+  const cfg = getSiteConfig();
+  const el = document.getElementById('categories-strip-inner');
+  if(!el) return;
+  const pub = posts.filter(p=>p.status==='published');
+  el.innerHTML = cfg.categories.map(cat => {
+    const count = pub.filter(p=>p.category===cat.name).length;
+    const chipClass = CAT_CHIP_CLASS[cat.color] || 'rose-chip';
+    return `<div class="cat-chip ${chipClass}" onclick="filterPosts('${cat.name}')">
+      <span class="chip-icon">${cat.emoji}</span>
+      <div><div class="chip-label">${cat.name}</div><div class="chip-count">${count} article${count!==1?'s':''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── Render filter chips ──
+function renderFilterChips() {
+  const cfg = getSiteConfig();
+  const el = document.getElementById('filter-chips');
+  if(!el) return;
+  let html = `<div class="filter-chip active" onclick="filterByTag('All',this)">All</div>`;
+  cfg.categories.forEach(cat => {
+    html += `<div class="filter-chip" onclick="filterByTag('${cat.name}',this)">${cat.name}</div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ── Render category dropdowns in admin forms ──
+function renderCategoryDropdowns() {
+  const cfg = getSiteConfig();
+  const opts = cfg.categories.map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  ['post-category'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = opts;
+  });
+}
+
+// ── Admin: Site Settings UI ──
+function renderSiteSettingsTab() {
+  const cfg = getSiteConfig();
+  // Populate heading fields
+  const fieldMap = {
+    'cfg-logo-text': cfg.logoText,
+    'cfg-hero-badge': cfg.heroBadge,
+    'cfg-hero-h1': cfg.heroH1,
+    'cfg-hero-sub': cfg.heroSub,
+    'cfg-home-label': cfg.homeLabel,
+    'cfg-home-title': cfg.homeTitle,
+    'cfg-articles-label': cfg.articlesLabel,
+    'cfg-articles-title': cfg.articlesTitle,
+    'cfg-about-label': cfg.aboutLabel,
+    'cfg-about-title': cfg.aboutTitle,
+    'cfg-about-quote': cfg.aboutQuote,
+    'cfg-about-p1': cfg.aboutP1,
+    'cfg-about-p2': cfg.aboutP2,
+    'cfg-resources-label': cfg.resourcesLabel,
+    'cfg-resources-title': cfg.resourcesTitle,
+    'cfg-resources-sub': cfg.resourcesSub,
+    'cfg-fundraise-badge': cfg.fundraiseBadge,
+    'cfg-fundraise-title': cfg.fundraiseTitle,
+    'cfg-fundraise-sub': cfg.fundraiseSub,
+    'cfg-videos-label': cfg.videosLabel,
+    'cfg-videos-title': cfg.videosTitle,
+    'cfg-videos-sub': cfg.videosSub,
+    'cfg-footer-logo': cfg.footerLogo,
+    'cfg-footer-tagline': cfg.footerTagline,
+    'cfg-footer-copy': cfg.footerCopyright,
+    'cfg-footer-reminder': cfg.footerReminder
+  };
+  Object.entries(fieldMap).forEach(([id,val])=>{
+    const el = document.getElementById(id);
+    if(el) el.value = val||'';
+  });
+  // Render navbar rows
+  renderNavbarEditorRows(cfg.navItems);
+  // Render category rows
+  renderCategoryEditorRows(cfg.categories);
+}
+
+function renderNavbarEditorRows(items) {
+  const el = document.getElementById('navbar-editor-rows');
+  if(!el) return;
+  el.innerHTML = items.map((item,i) => `
+    <div class="input-row" style="align-items:center;gap:8px;" data-nav-idx="${i}">
+      <div class="admin-form-group" style="margin:0;flex:2;">
+        <label style="font-size:12px;">Label</label>
+        <input type="text" class="nav-row-label" value="${item.label}" placeholder="e.g. Home">
+      </div>
+      <div class="admin-form-group" style="margin:0;flex:2;">
+        <label style="font-size:12px;">Section / URL</label>
+        <input type="text" class="nav-row-section" value="${item.section}" placeholder="e.g. home or https://...">
+      </div>
+      <div class="admin-form-group" style="margin:0;flex:0 0 110px;">
+        <label style="font-size:12px;">Special (Donate style)</label>
+        <select class="nav-row-special">
+          <option value="false" ${!item.isSpecial?'selected':''}>Normal</option>
+          <option value="true"  ${item.isSpecial?'selected':''}>Special 💜</option>
+        </select>
+      </div>
+      <button class="btn-icon del" style="margin-top:20px;flex:0 0 auto;" onclick="removeNavbarRow(${i})">🗑️</button>
+    </div>`).join('');
+}
+
+function renderCategoryEditorRows(cats) {
+  const el = document.getElementById('categories-editor-rows');
+  if(!el) return;
+  const colors = ['rose','teal','purple','sky','green','gold'];
+  el.innerHTML = cats.map((cat,i) => `
+    <div class="input-row" style="align-items:center;gap:8px;" data-cat-idx="${i}">
+      <div class="admin-form-group" style="margin:0;flex:2;">
+        <label style="font-size:12px;">Category Name</label>
+        <input type="text" class="cat-row-name" value="${cat.name}" placeholder="e.g. Mental Health">
+      </div>
+      <div class="admin-form-group" style="margin:0;flex:1;">
+        <label style="font-size:12px;">Color</label>
+        <select class="cat-row-color">
+          ${colors.map(c=>`<option value="${c}" ${cat.color===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </div>
+      <div class="admin-form-group" style="margin:0;flex:0 0 100px;">
+        <label style="font-size:12px;">Emoji</label>
+        <input type="text" class="cat-row-emoji" value="${cat.emoji}" placeholder="🧠" style="font-size:20px;">
+      </div>
+      <button class="btn-icon del" style="margin-top:20px;flex:0 0 auto;" onclick="removeCategoryRow(${i})">🗑️</button>
+    </div>`).join('');
+}
+
+function addNavbarRow() {
+  const cfg = getSiteConfig();
+  cfg.navItems.push({ label:'New Link', section:'home', isSpecial:false });
+  renderNavbarEditorRows(cfg.navItems);
+}
+
+function removeNavbarRow(idx) {
+  const cfg = getSiteConfig();
+  cfg.navItems.splice(idx,1);
+  renderNavbarEditorRows(cfg.navItems);
+}
+
+function addCategoryRow() {
+  const cfg = getSiteConfig();
+  cfg.categories.push({ name:'New Category', color:'rose', emoji:'📝' });
+  renderCategoryEditorRows(cfg.categories);
+}
+
+function removeCategoryRow(idx) {
+  const cfg = getSiteConfig();
+  cfg.categories.splice(idx,1);
+  renderCategoryEditorRows(cfg.categories);
+}
+
+function saveNavbarSettings() {
+  const cfg = getSiteConfig();
+  const rows = document.querySelectorAll('#navbar-editor-rows [data-nav-idx]');
+  cfg.navItems = Array.from(rows).map(row => ({
+    label:   row.querySelector('.nav-row-label').value.trim(),
+    section: row.querySelector('.nav-row-section').value.trim(),
+    isSpecial: row.querySelector('.nav-row-special').value === 'true'
+  })).filter(item=>item.label && item.section);
+  saveSiteConfig(cfg);
+  renderNavbar();
+  showToast('✅ Navbar saved and updated!');
+}
+
+function saveHeadingSettings() {
+  const cfg = getSiteConfig();
+  const map = {
+    logoText:'cfg-logo-text', heroBadge:'cfg-hero-badge', heroH1:'cfg-hero-h1', heroSub:'cfg-hero-sub',
+    homeLabel:'cfg-home-label', homeTitle:'cfg-home-title',
+    articlesLabel:'cfg-articles-label', articlesTitle:'cfg-articles-title',
+    aboutLabel:'cfg-about-label', aboutTitle:'cfg-about-title',
+    aboutQuote:'cfg-about-quote', aboutP1:'cfg-about-p1', aboutP2:'cfg-about-p2',
+    resourcesLabel:'cfg-resources-label', resourcesTitle:'cfg-resources-title', resourcesSub:'cfg-resources-sub',
+    fundraiseBadge:'cfg-fundraise-badge', fundraiseTitle:'cfg-fundraise-title', fundraiseSub:'cfg-fundraise-sub',
+    videosLabel:'cfg-videos-label', videosTitle:'cfg-videos-title', videosSub:'cfg-videos-sub',
+    footerLogo:'cfg-footer-logo', footerTagline:'cfg-footer-tagline',
+    footerCopyright:'cfg-footer-copy', footerReminder:'cfg-footer-reminder'
+  };
+  Object.entries(map).forEach(([key,id])=>{
+    const el = document.getElementById(id);
+    if(el) cfg[key] = el.value;
+  });
+  saveSiteConfig(cfg);
+  applyConfig();
+  showToast('✅ All headings & text saved!');
+}
+
+function resetSiteConfig() {
+  if(!confirm('Reset ALL site settings to defaults? This cannot be undone.')) return;
+  localStorage.removeItem(CONFIG_KEY);
+  applyConfig();
+  renderNavbar();
+  renderCategoryStrip();
+  renderFilterChips();
+  renderCategoryDropdowns();
+  renderSiteSettingsTab();
+  showToast('✅ Site settings reset to defaults!');
+}
+
+function saveCategorySettings() {
+  const cfg = getSiteConfig();
+  const rows = document.querySelectorAll('#categories-editor-rows [data-cat-idx]');
+  cfg.categories = Array.from(rows).map(row => ({
+    name:  row.querySelector('.cat-row-name').value.trim(),
+    color: row.querySelector('.cat-row-color').value,
+    emoji: row.querySelector('.cat-row-emoji').value.trim() || '📝'
+  })).filter(c=>c.name);
+  saveSiteConfig(cfg);
+  renderCategoryStrip();
+  renderFilterChips();
+  renderCategoryDropdowns();
+  showToast('✅ Categories saved and updated!');
+}
+
 // ═══ INIT ═══
 window.onload = function() {
+  applyConfig();
+  renderNavbar();
+  renderCategoryStrip();
+  renderFilterChips();
+  renderCategoryDropdowns();
   renderHomePosts();
   showSection('home');
   recordPageview(null);
